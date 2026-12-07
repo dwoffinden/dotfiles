@@ -203,9 +203,6 @@ for _, anim in ipairs(animations) do
     hl.animation(anim)
 end
 
-hl.bind("switch:on:Lid Switch", hl.dsp.dpms({action="off", monitor= "eDP-1"}), { locked = true })
-hl.bind("switch:off:Lid Switch", hl.dsp.dpms({action="on",monitor="eDP-1"}), { locked = true })
-
 --############
 --## INPUT ###
 --############
@@ -356,6 +353,59 @@ hl.window_rule({
 })
 
 --################
+--## CLAMSHELL ###
+--################
+
+local function is_lid_closed()
+    local f = io.open("/proc/acpi/button/lid/LID0/state", "r")
+    if not f then
+        return false
+    end
+    local state = f:read("*a")
+    f:close()
+    return state:find("closed", 1, true) ~= nil
+end
+
+local function get_external_monitor()
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name ~= "eDP-1" and m.enabled then
+            return m
+        end
+    end
+    return nil
+end
+
+local function close_clamshell()
+    local ext = get_external_monitor()
+    if ext then
+        hl.monitor({ output = "eDP-1", disabled = true })
+        hl.exec_cmd("xrandr --output " .. ext.name .. " --primary")
+    end
+end
+
+local function open_clamshell()
+    local edp = hl.get_monitor("eDP-1")
+    if not edp or not edp.enabled then
+        hl.dispatch(hl.dsp.reload_config())
+    end
+end
+
+local function sync_clamshell()
+    if is_lid_closed() then
+        close_clamshell()
+    end
+end
+
+hl.bind("switch:on:Lid Switch", close_clamshell, { locked = true })
+hl.bind("switch:off:Lid Switch", open_clamshell, { locked = true })
+hl.on("monitor.added", sync_clamshell)
+hl.on("monitor.removed", function()
+    if not get_external_monitor() then
+        open_clamshell()
+    end
+end)
+
+--################
 --## AUTOSTART ###
 --################
 
@@ -365,6 +415,7 @@ hl.window_rule({
 -- exec-once = waybar & hyprpaper & firefox
 
 hl.on("hyprland.start", function()
+    sync_clamshell()
     hl.exec_cmd("nm-applet")
     hl.exec_cmd("waybar")
     -- https://wiki.hypr.land/FAQ#how-do-i-change-me-mouse-cursor
