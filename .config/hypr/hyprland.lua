@@ -386,7 +386,13 @@ end
 local function open_clamshell()
     local edp = hl.get_monitor("eDP-1")
     if not edp or not edp.enabled then
-        hl.dispatch(hl.dsp.reload_config())
+        -- Use hl.reload_config on 0.57+
+        if hl.reload_config then
+            hl.reload_config()
+        else
+            -- Fallback for 0.55-56
+            hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
+        end
     end
 end
 
