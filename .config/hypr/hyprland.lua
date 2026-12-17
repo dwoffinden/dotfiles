@@ -375,11 +375,17 @@ local function get_external_monitor()
     return nil
 end
 
+-- Closing laptop lid: if connected to an external monitor, _disable_ the
+-- internal monitor so Hyprland moves everything to the external.
+-- If not connected to an external monitor, power the internal screen off
+-- in case lid switch suspend is suppressed.
 local function close_clamshell()
     local ext = get_external_monitor()
     if ext then
         hl.monitor({ output = "eDP-1", disabled = true })
         hl.exec_cmd("xrandr --output " .. ext.name .. " --primary")
+    else
+        hl.dispatch(hl.dsp.dpms({ action = "off", monitor = "eDP-1" }))
     end
 end
 
@@ -393,6 +399,8 @@ local function open_clamshell()
             -- Fallback for 0.55-56
             hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
         end
+    else
+        hl.dispatch(hl.dsp.dpms({ action = "on", monitor = "eDP-1" }))
     end
 end
 
