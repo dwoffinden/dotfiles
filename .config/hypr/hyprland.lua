@@ -130,17 +130,6 @@ hl.config({
         enabled = true,
     },
 
--- Ref https://wiki.hyprland.org/Configuring/Workspace-Rules/
-
--- "Smart gaps" / "No gaps when only"
--- uncomment all if you wish to use that.
--- workspace = w[tv1], gapsout:0, gapsin:0
--- workspace = f[1], gapsout:0, gapsin:0
--- windowrule = bordersize 0, floating:0, onworkspace:w[tv1]
--- windowrule = rounding 0, floating:0, onworkspace:w[tv1]
--- windowrule = bordersize 0, floating:0, onworkspace:f[1]
--- windowrule = rounding 0, floating:0, onworkspace:f[1]
-
 -- See https://wiki.hyprland.org/Configuring/Dwindle-Layout/ for more
     dwindle = {
         preserve_split = true,
@@ -347,6 +336,27 @@ hl.window_rule({
     name  = "match_fullscreen_on",
     match = {
         fullscreen = true,
+    },
+    border_size = 0,
+    rounding = 0,
+})
+
+-- "Smart gaps" / "No border when only"
+-- https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
+hl.window_rule({
+    name  = "no-gaps-wtv1",
+    match = {
+        float = false,
+        workspace = "w[tv1]",
+    },
+    border_size = 0,
+    rounding = 0,
+})
+hl.window_rule({
+    name  = "no-gaps-f1",
+    match = {
+        float = false,
+        workspace = "f[1]",
     },
     border_size = 0,
     rounding = 0,
