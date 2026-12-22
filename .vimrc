@@ -65,6 +65,9 @@ if &t_Co > 2 || has("gui_running")
   set background=dark
   colorscheme desert
   if &t_Co >= 88 || has("gui_running")
+    if has('termguicolors')
+      set termguicolors
+    endif
     if !exists('g:colors_name') || g:colors_name != 'base16-solarized-dark'
       colorscheme base16-solarized-dark
     endif
