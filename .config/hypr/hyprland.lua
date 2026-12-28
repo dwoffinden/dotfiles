@@ -141,6 +141,14 @@ hl.config({
         new_status = "master",
     },
 
+-- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/ for more
+    scrolling = {
+        fullscreen_on_one_column = true,
+        column_width = 0.5,
+        direction = "right",
+        follow_focus = 1,
+    },
+
 -- https://wiki.hyprland.org/Configuring/Variables/#misc
 -- https://wiki.hypr.land/Useful-Utilities/Wallpapers
     misc = {
@@ -242,8 +250,44 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float())
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 
--- dwindle
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))
+-- Context-aware layout action: promote in scrolling, togglesplit in dwindle
+hl.bind(mainMod .. " + J", function()
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if ws and ws.tiled_layout == "scrolling" then
+        hl.dispatch(hl.dsp.layout("promote"))
+    else
+        hl.dispatch(hl.dsp.layout("togglesplit"))
+    end
+end)
+
+-- Toggle current workspace between dwindle and scrolling layout
+hl.bind(mainMod .. " + space", function()
+    local layouts = { "dwindle", "scrolling" }
+    local ws = hl.get_active_special_workspace() or hl.get_active_workspace()
+    if not ws then return end
+
+    local next_layout = layouts[1]
+    for i, name in ipairs(layouts) do
+        if name == ws.tiled_layout then
+            next_layout = layouts[(i % #layouts) + 1]
+            break
+        end
+    end
+    hl.workspace_rule({ workspace = ws.addressable_name, layout = next_layout })
+end)
+
+-- scrolling layout
+hl.bind(mainMod .. " + period", hl.dsp.layout("focus r"))
+hl.bind(mainMod .. " + comma", hl.dsp.layout("focus l"))
+hl.bind(mainMod .. " + SHIFT + period", hl.dsp.layout("swapcol r"))
+hl.bind(mainMod .. " + SHIFT + comma", hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +conf"))
+hl.bind(mainMod .. " + bracketleft", hl.dsp.layout("colresize -conf"))
+hl.bind(mainMod .. " + mouse_right", hl.dsp.layout("move +col"))
+hl.bind(mainMod .. " + mouse_left", hl.dsp.layout("move -col"))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.layout("move +col"))
+hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.layout("move -col"))
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
 
 -- dwindle
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({mode = "maximized"}))
