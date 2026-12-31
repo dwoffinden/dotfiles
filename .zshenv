@@ -78,10 +78,16 @@ if [[ -d /usr/games ]]; then
   path=($path /usr/games)
 fi
 
-# Set the default Less options.
-# Mouse-wheel scrolling has been disabled by -X (disable screen clearing).
-# Remove -X and -F (exit if the content fits on one screen) to enable it.
-export LESS='-F -g -i -M -R -S -w -X -z-4'
+# Set the default Less options:
+#   -F    Quit automatically if the entire file fits on one screen.
+#   -g    Highlight only the current search match (not all matches on screen).
+#   -i    Smart-case search (case-insensitive unless pattern has uppercase).
+#   -M    Verbose prompt (filename, line numbers, percentage).
+#   -R    Pass through ANSI color escape sequences.
+#   -S    Chop (truncate) long lines instead of wrapping.
+#   -w    Highlight the first new line after a forward page movement.
+#   -z-4  Scroll window of screen height minus 4 lines (4 lines of overlap).
+export LESS='-F -g -i -M -R -S -w -z-4'
 
 # Set the Less input preprocessor.
 # Try both `lesspipe` and `lesspipe.sh` as either might exist on a system.
