@@ -147,6 +147,7 @@ hl.config({
         column_width = 0.5,
         direction = "right",
         follow_focus = 1,
+        wrap_focus = false,
     },
 
 -- https://wiki.hyprland.org/Configuring/Variables/#misc
@@ -283,11 +284,12 @@ hl.bind(mainMod .. " + SHIFT + period", hl.dsp.layout("swapcol r"))
 hl.bind(mainMod .. " + SHIFT + comma", hl.dsp.layout("swapcol l"))
 hl.bind(mainMod .. " + bracketright", hl.dsp.layout("colresize +conf"))
 hl.bind(mainMod .. " + bracketleft", hl.dsp.layout("colresize -conf"))
-hl.bind(mainMod .. " + mouse_right", hl.dsp.layout("move +col"))
-hl.bind(mainMod .. " + mouse_left", hl.dsp.layout("move -col"))
-hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.layout("move +col"))
-hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.layout("move -col"))
-hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+hl.bind(mainMod .. " + mouse_right", hl.dsp.layout("focus r"))
+hl.bind(mainMod .. " + mouse_left", hl.dsp.layout("focus l"))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.layout("focus r"))
+hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.layout("focus l"))
+hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.layout("focus l")) end })
+hl.gesture({ fingers = 3, direction = "right", action = function() hl.dispatch(hl.dsp.layout("focus r")) end })
 
 -- dwindle
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({mode = "maximized"}))
